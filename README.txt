@@ -1,9 +1,5 @@
-RAYVITA WEBSITE — FIXED PRODUCT PHOTOS
+RAYVITA refined website
 
-This version embeds every product photo directly into index.html, including the photos used by the menu cards. No assets folder is required.
+Product photos are individually cropped from your supplied RAYVITA menu image. Image labels and price tags are excluded from product photos. Doughnuts are shown as three separate products. Product cards and photos are smaller to fit the menu better.
 
-Extract this ZIP, then open index.html to preview.
-For GitHub Pages, replace the old index.html in your repository with this one.
-Keep index.html in the repository root.
-
-Note: this fixes product-photo display. It does not add a live database or business dashboard; those require a backend service.
+All photos are embedded directly in index.html. Extract the ZIP and open index.html. For GitHub Pages, replace the existing index.html in the repository root with this file.
