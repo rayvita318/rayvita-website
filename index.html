@@ -64,7 +64,75 @@ function addItem(n){cart[n]=(cart[n]||0)+1;renderCart()}
 function update(n,d){cart[n]+=d;if(cart[n]<=0)delete cart[n];renderCart()}
 function renderCart(){let es=Object.entries(cart),qty=es.reduce((s,[n,q])=>s+q,0),sum=es.reduce((s,[n,q])=>s+all.find(x=>x[0]===n)[1]*q,0);document.getElementById('count').textContent=qty;document.getElementById('subtotal').textContent=fmt(sum);document.getElementById('cartitems').innerHTML=es.length?es.map(([n,q])=>`<div class="line"><span>${n}<br><b>${fmt(all.find(x=>x[0]===n)[1]*q)}</b></span><span class="qty"><button type="button" onclick="update('${n}',-1)">−</button>${q}<button type="button" onclick="update('${n}',1)">+</button></span><button class="remove" type="button" onclick="delete cart['${n}'];renderCart()">Remove</button></div>`).join(''):'Your cart is empty. Add products from the menu.';let town=(document.getElementById('town')?.value||'').toLowerCase();document.getElementById('deliveryhint').textContent=town.includes('nnewi')&&qty>7?'Your Nnewi order has 8+ products and qualifies for free delivery.':'Delivery fee will be confirmed for your location. Free delivery applies in Nnewi only for orders of 8+ products.'}
 document.getElementById('town').addEventListener('input',renderCart);
-document.getElementById('orderform').addEventListener('submit',e=>{e.preventDefault();if(!Object.keys(cart).length){alert('Please add products to your cart first.');return}let q=Object.values(cart).reduce((a,b)=>a+b,0),sum=Object.entries(cart).reduce((s,[n,c])=>s+all.find(x=>x[0]===n)[1]*c,0),o={id:'RV'+Date.now().toString().slice(-7),name:document.getElementById('name').value,phone:document.getElementById('phone').value,town:document.getElementById('town').value,address:document.getElementById('address').value,date:document.getElementById('date').value,time:document.getElementById('time').value,notes:document.getElementById('instructions').value,items:{...cart},total:sum,free:document.getElementById('town').value.toLowerCase().includes('nnewi')&&q>7};let arr=JSON.parse(localStorage.getItem('rv_orders')||'[]');arr.unshift(o);localStorage.setItem('rv_orders',JSON.stringify(arr));document.getElementById('ordernotice').style.display='block';document.getElementById('ordernotice').textContent='Order preview '+o.id+' saved on this device. RAYVITA must still confirm availability, delivery fee (if applicable), and requested time.';cart={};renderCart();renderHistory();e.target.reset();renderCart()});
+document.getElementById('orderform').addEventListener('submit', e => {
+    e.preventDefault();
+
+    if (!Object.keys(cart).length) {
+        alert('Please add products to your cart first.');
+        return;
+    }
+
+    let q = Object.values(cart).reduce((a, b) => a + b, 0);
+
+    let sum = Object.entries(cart).reduce(
+        (s, [n, c]) => s + all.find(x => x[0] === n)[1] * c, 0
+    );
+
+    let town = document.getElementById('town').value;
+
+    let o = {
+        id: 'RV' + Date.now().toString().slice(-7),
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        town: town,
+        address: document.getElementById('address').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        notes: document.getElementById('instructions').value,
+        items: {...cart},
+        total: sum,
+        free: town.toLowerCase().includes('nnewi') && q > 7
+    };
+
+    let arr = JSON.parse(localStorage.getItem('rv_orders') || '[]');
+    arr.unshift(o);
+    localStorage.setItem('rv_orders', JSON.stringify(arr));
+
+    let message = `NEW RAYVITA ORDER
+Order ID: ${o.id}
+
+Customer: ${o.name}
+Phone: ${o.phone}
+Town: ${o.town}
+Address: ${o.address}
+
+PRODUCTS:
+${Object.entries(o.items).map(([name, qty]) => {
+    let price = all.find(x => x[0] === name)[1];
+    return `${name} x ${qty} = ₦${(price * qty).toLocaleString()}`;
+}).join('\n')}
+
+Subtotal: ₦${o.total.toLocaleString()}
+Delivery: ${o.free ? 'FREE' : 'To be confirmed'}
+
+Date: ${o.date}
+Time: ${o.time}
+Instructions: ${o.notes || 'None'}`;
+
+    document.getElementById('ordernotice').style.display = 'block';
+    document.getElementById('ordernotice').textContent =
+        'Opening WhatsApp to send your order!';
+
+    let whatsappURL = 'https://wa.me/2347017764038?text=' +
+        encodeURIComponent(message);
+
+    window.open(whatsappURL, '_blank');
+
+    cart = {};
+    renderCart();
+    renderHistory();
+    e.target.reset();
+});
 function renderHistory(){let arr=JSON.parse(localStorage.getItem('rv_orders')||'[]');document.getElementById('history').innerHTML=arr.length?arr.map(o=>`<div class="ordercard"><b>${o.id}</b> · ${o.name} · ${o.phone}<br>${Object.entries(o.items).map(([n,q])=>q+' × '+n).join(', ')}<br>${fmt(o.total)} · ${o.town} · ${o.date}, ${o.time}<br>Address: ${o.address}<br>Instructions: ${o.notes||'None'}<br>${o.free?'Nnewi free-delivery eligibility: yes':'Delivery fee to be confirmed'}</div>`).join(''):'No orders saved yet.'}
 document.getElementById('reviewform').addEventListener('submit',e=>{e.preventDefault();let a=JSON.parse(localStorage.getItem('rv_reviews')||'[]');a.unshift({name:document.getElementById('rname').value||'Customer',type:document.getElementById('rtype').value,text:document.getElementById('rtext').value});localStorage.setItem('rv_reviews',JSON.stringify(a));document.getElementById('reviewnotice').style.display='block';document.getElementById('reviewnotice').textContent='Feedback preview saved on this device.';e.target.reset();renderReviews()});
 function renderReviews(){let a=JSON.parse(localStorage.getItem('rv_reviews')||'[]');document.getElementById('reviewlist').innerHTML=a.map(x=>`<article class="review"><b>${x.type} · ${x.name}</b><p>${x.text.replaceAll('<','&lt;')}</p></article>`).join('')||'<article class="review">Your customer feedback previews will appear here.</article>'}
